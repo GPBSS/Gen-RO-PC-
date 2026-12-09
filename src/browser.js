@@ -41,9 +41,10 @@ async function openContext(settings, cookie) {
   const ctx = await chromium.launchPersistentContext(dir, {
     executablePath: exe,
     headless: !!(TEST && TEST.headless),
+    chromiumSandbox: true, // Playwright turns the sandbox off by default, which makes Chrome show a "unsupported command-line flag" bar
     viewport: null,
     ignoreHTTPSErrors: !!(TEST && TEST.ignoreHTTPSErrors),
-    args: ["--no-first-run", "--no-default-browser-check", "--window-size=560,900", ...((TEST && TEST.args) || [])]
+    args: ["--no-first-run", "--no-default-browser-check", "--window-size=1000,900", ...((TEST && TEST.args) || [])]
   });
   if (cookie) await setLoginCookie(ctx, cookie);
   let closed = false;

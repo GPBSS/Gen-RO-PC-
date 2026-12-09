@@ -223,20 +223,11 @@ class Engine extends EventEmitter {
           const err = await page.locator('[role="alert"], [class*="error" i], [class*="invalid" i]').allInnerTexts().catch(() => []);
           const msg = err.join(" ").replace(/\s+/g, " ").trim();
           if (msg && TAKEN_RE.test(msg)) throw new Error("Roblox refused the username: " + msg.slice(0, 120));
-          // the press may not have registered (page redraw): press again once if nothing happened and no CAPTCHA is up
+          // never press the button again from here: a second press restarts the CAPTCHA the person is in the middle of
           const captcha = await page.locator('iframe[src*="arkose" i], iframe[src*="funcaptcha" i], iframe[title*="captcha" i], [id*="captcha" i]:visible').count().catch(() => 0);
-          if (!captcha && F.clicked < 3 && Date.now() - F.clickedAt > 9000) {
-            const b = await this.findButton(page, SUBMIT_RE, "#signup-button");
-            if (b && (await b.isEnabled())) {
-              F.clicked++;
-              F.clickedAt = Date.now();
-              await b.click();
-              this.log(`${tag}: pressed the button again`);
-            }
-          }
-          if (captcha && !announced) {
+          if (!announced && Date.now() - F.clickedAt > 4000) {
             announced = true;
-            this.log(`${tag}: waiting for you to solve the CAPTCHA`, "warn");
+            this.log(`${tag}: waiting for you to finish in the window (CAPTCHA if one shows)`, "warn");
           }
         }
         await sleep(400);
