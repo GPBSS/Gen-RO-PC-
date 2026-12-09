@@ -1,0 +1,37 @@
+{
+  "name": "nishant-roblox-generator",
+  "version": "1.0.0",
+  "description": "Nishant Roblox Generator - PC version",
+  "main": "src/main.js",
+  "author": "Nishant",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "playwright-core": "^1.50.0"
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.nishant.robloxgenerator",
+    "productName": "Nishant Roblox Generator",
+    "artifactName": "Nishant-Roblox-Generator.exe",
+    "directories": {
+      "output": "dist",
+      "buildResources": "res"
+    },
+    "files": [
+      "src/**",
+      "ui/**",
+      "package.json"
+    ],
+    "win": {
+      "target": "portable",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "Nishant-Roblox-Generator.exe"
+    },
+    "asar": true
+  }
+}

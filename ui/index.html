@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>Nishant Roblox Generator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><img src="logo.png" alt=""><div><b>Nishant</b><span>Roblox Generator</span></div></div>
+    <nav id="nav">
+      <button data-page="create" class="on"><i>＋</i>Create</button>
+      <button data-page="accounts"><i>☰</i>Accounts<em id="navCount">0</em></button>
+      <button data-page="password"><i>✎</i>Change password</button>
+      <button data-page="logout"><i>⎋</i>Log out devices</button>
+      <button data-page="settings"><i>⚙</i>Settings</button>
+    </nav>
+    <div class="sidefoot"><span id="dataNote">PC version</span></div>
+  </aside>
+
+  <main class="main">
+    <header class="top"><h1 id="title">Create accounts</h1><div class="topr"><span id="runChip" class="chip idle">Idle</span></div></header>
+
+    <section class="page on" id="p-create">
+      <div class="card">
+        <div class="grid2">
+          <label>Birthday<input type="date" id="bday"></label>
+          <label>How many accounts<input type="number" id="count" min="1" max="200" value="1"></label>
+        </div>
+        <label>Username format <small>each lowercase <b>x</b> becomes a random letter or digit</small>
+          <input type="text" id="fmt" spellcheck="false" placeholder="nispo_xxxx"></label>
+        <div class="hint" id="fmtHint"></div>
+        <div class="grid2">
+          <label>Windows at once<select id="parallel"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+          <label class="check"><input type="checkbox" id="keepOpen"><span>Keep each account's window open after it is saved</span></label>
+        </div>
+        <div class="row">
+          <button class="btn ghost" id="saveCfg">Save settings</button>
+          <button class="btn primary" id="goCreate">Create accounts</button>
+        </div>
+        <p class="note">Each account gets its own Chrome window. You solve the CAPTCHA there; the account is saved as soon as Roblox logs it in.</p>
+      </div>
+    </section>
+
+    <section class="page" id="p-accounts">
+      <div class="bar">
+        <input type="search" id="search" placeholder="Search accounts">
+        <button class="btn ghost sm" id="selAll">Select all</button>
+        <button class="btn ghost sm" id="selNone">None</button>
+        <span class="sp"></span>
+        <button class="btn ghost sm" id="chk">Check logins</button>
+        <button class="btn ghost sm" id="imp">Import file</button>
+        <button class="btn ghost sm" id="impPaste">Paste</button>
+        <button class="btn ghost sm" id="exp">Export</button>
+        <button class="btn ghost sm" id="cp">Copy</button>
+        <button class="btn danger sm" id="del">Delete</button>
+      </div>
+      <div class="tablewrap"><table class="tbl"><thead><tr><th class="c"><input type="checkbox" id="allBox"></th><th>Username</th><th>Password</th><th>Login</th><th>Note</th><th></th></tr></thead><tbody id="rows"></tbody></table><div class="empty" id="empty">No accounts yet. Create some, or import a user:pass:cookie file.</div></div>
+      <div class="selinfo" id="selInfo">0 selected</div>
+    </section>
+
+    <section class="page" id="p-password">
+      <div class="card">
+        <div class="seg" id="pwMode"><button data-m="same" class="on">One password for all</button><button data-m="random">Random for each</button></div>
+        <label id="pwNewWrap">New password<input type="text" id="pwNew" spellcheck="false" autocomplete="off" placeholder="8 to 200 characters"></label>
+        <p class="note" id="pwRandNote" hidden>Each ticked account gets its own random password. They are saved here, with the account.</p>
+        <div class="row"><span class="sel" id="pwSel">0 ticked</span><button class="btn primary" id="pwGo">Change passwords</button></div>
+      </div>
+      <div class="picklist" id="pwList"></div>
+    </section>
+
+    <section class="page" id="p-logout">
+      <div class="card">
+        <p class="note first">Logs the ticked accounts out of every other device or browser, using Roblox's own button on the Security page. The login saved here stays valid.</p>
+        <div class="row"><span class="sel" id="loSel">0 ticked</span><button class="btn primary" id="loGo">Log out other devices</button></div>
+      </div>
+      <div class="picklist" id="loList"></div>
+    </section>
+
+    <section class="page" id="p-settings">
+      <div class="card">
+        <label>Browser to use <small>leave empty to find Chrome, Edge or Brave automatically</small>
+          <div class="grid-pick"><input type="text" id="chromePath" spellcheck="false" placeholder="C:\Program Files\Google\Chrome\Application\chrome.exe"><button class="btn ghost" id="pickBr">Browse</button></div></label>
+        <div class="row"><button class="btn ghost" id="openData">Open data folder</button><button class="btn primary" id="saveSet">Save</button></div>
+        <p class="note" id="dataPath"></p>
+        <p class="note">Accounts are kept in <b>accounts.txt</b> (user:pass:cookie, one per line), the same format as the Chrome extension's export.</p>
+      </div>
+    </section>
+
+    <section class="runpanel" id="runpanel">
+      <div class="runhead"><b id="runTitle">Activity</b><div class="prog"><div id="progBar"></div></div><span id="progTxt"></span><button class="btn danger sm" id="stop" hidden>Stop</button><button class="btn ghost sm" id="clr">Clear</button></div>
+      <div class="log" id="log"></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="modal" hidden><div class="box"><h3 id="mTitle"></h3><div id="mBody"></div><div class="row"><button class="btn ghost" id="mNo">Cancel</button><button class="btn primary" id="mYes">OK</button></div></div></div>
+<div class="toast" id="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
