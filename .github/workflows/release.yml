@@ -1,0 +1,26 @@
+name: Build and release
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx electron-builder --win portable --x64 --publish never
+      - name: Publish the release with the .exe
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0.0"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/Nishant-Roblox-Generator.exe --clobber
+          else
+            gh release create "$TAG" dist/Nishant-Roblox-Generator.exe --title "Nishant Roblox Generator PC v1.0.0" --notes "Windows portable app. Needs Chrome, Edge or Brave installed."
+          fi
