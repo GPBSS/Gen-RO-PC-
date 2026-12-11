@@ -172,7 +172,7 @@ class Engine extends EventEmitter {
       const page = w.ctx.pages()[0] || (await w.ctx.newPage());
       this.log(`${tag}: opening the signup page`);
       await page.goto(SIGNUP_URL, { waitUntil: "domcontentloaded", timeout: 45000 });
-      const F = { bday: false, user: false, pass: false, typedAt: 0, clicked: 0, clickedAt: 0, lastCont: 0, contTries: 0, loads: 0 };
+      const F = { bday: false, bdayTries: 0, user: false, pass: false, typedAt: 0, clicked: 0, clickedAt: 0, lastCont: 0, contTries: 0, loads: 0 };
       const t0 = Date.now();
       let cookie = null;
       let announced = false;
@@ -185,7 +185,13 @@ class Engine extends EventEmitter {
         if (F.clicked && elapsed > 20 * 60 * 1000 + 150000) throw new Error("Timed out waiting for the CAPTCHA");
 
         if (!F.clicked) {
-          if (!F.bday) F.bday = await this.setBirthday(page, bday).catch(() => false);
+          if (!F.bday) {
+            F.bday = await this.setBirthday(page, bday).catch((e) => {
+              this.lastBdayErr = String((e && e.message) || e).split("\n")[0];
+              return false;
+            });
+            if (!F.bday && ++F.bdayTries === 3) this.log(`${tag}: the birthday won't go in (${this.lastBdayErr || "no birthday boxes found"}). Set it by hand in the window; the app carries on after.`, "warn");
+          }
           const u = page.locator('#signup-username:visible, input[name="username"]:visible').first();
           if (!F.user && (await u.count())) {
             await u.fill("");
@@ -287,13 +293,38 @@ class Engine extends EventEmitter {
         all = false;
         continue;
       }
-      if (text.test(((await btn.innerText()) || "").trim())) continue;
-      await btn.click();
-      const opt = page.getByRole("option", { name: text }).first();
-      await opt.waitFor({ state: "visible", timeout: 4000 });
-      await opt.click();
-      await sleep(250);
-      if (!text.test(((await btn.innerText()) || "").trim())) all = false;
+      const shownNow = async () => (((await btn.innerText().catch(() => "")) || "").replace(/\s+/g, " ").trim());
+      if (text.test(await shownNow())) continue;
+      // a list left open by an earlier try would block the click (the page treats everything else as inert): close it first
+      if ((await btn.getAttribute("aria-expanded").catch(() => null)) === "true") {
+        await page.keyboard.press("Escape").catch(() => {});
+        await sleep(200);
+      }
+      await btn.click({ timeout: 5000 });
+      const loose = new RegExp(`^\\s*(?:${text.source.replace(/^\^|\$$/g, "")})\\s*$`, text.flags);
+      const opt = page.locator('[role="option"], [role="menuitem"], [data-radix-collection-item]').filter({ hasText: loose }).first();
+      let done = false;
+      try {
+        await opt.waitFor({ state: "visible", timeout: 3000 });
+        await opt.scrollIntoViewIfNeeded().catch(() => {});
+        await opt.click({ timeout: 4000 });
+        await sleep(250);
+        done = text.test(await shownNow());
+      } catch {}
+      if (!done) {
+        // typeahead: the open list jumps to what is typed, Enter picks it
+        const want = id === "MonthDropdown" ? MONTHS[v - 1] : id === "DayDropdown" ? String(v).padStart(2, "0") : String(v);
+        if ((await btn.getAttribute("aria-expanded").catch(() => null)) !== "true") await btn.click({ timeout: 4000 }).catch(() => {});
+        await page.keyboard.type(want, { delay: 60 }).catch(() => {});
+        await page.keyboard.press("Enter").catch(() => {});
+        await sleep(300);
+        done = text.test(await shownNow());
+      }
+      if (!done) {
+        await page.keyboard.press("Escape").catch(() => {});
+        this.lastBdayErr = `${id.replace("Dropdown", "")} stayed at "${await shownNow()}"`;
+        all = false;
+      }
     }
     return all;
   }
